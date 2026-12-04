@@ -1,0 +1,24 @@
+# Microwave Oven Repair Nairobi
+
+> Professional microwave oven repair in Nairobi, Kenya. Same-day on-site service for all brands (Samsung, LG, Bosch, Panasonic, Ramtons and more), covering magnetron, diode, capacitor, control board, door switch and turntable faults. Certified technicians, genuine parts, 90-day warranty. Open daily 7am–10pm.
+
+Business details: Mpaka Road, Westlands, Nairobi, Kenya. Phone and WhatsApp: 0746801984 (+254746801984). Email: info@repair.co.ke. Technicians travel to homes and offices across Nairobi County and nearby Kiambu towns. Payment by M-Pesa, cash, bank transfer or Airtel Money.
+
+## Main pages
+
+- [Home](https://microwaveovenrepairnairobi.github.io/): Overview, services, repair cost ranges, supported brands, service areas and FAQ
+- [Microwave Repair Service](https://microwaveovenrepairnairobi.github.io/microwave-repair-nairobi-service.html): The 10 common faults we repair (not heating, turntable, display, door, sparking and more) and why professional repair is the safe choice
+- [Common Microwave Problems](https://microwaveovenrepairnairobi.github.io/microwave-problems.html): Symptom, likely cause and fix for the most common microwave oven faults, with safety tips
+- [Areas We Serve](https://microwaveovenrepairnairobi.github.io/area.html): Coverage across Nairobi County and Kiambu
+- [Contact](https://microwaveovenrepairnairobi.github.io/contact.html): Phone, WhatsApp, email, address and how booking works
+
+## Area guides
+
+- [Microwave Repair in Lavington](https://microwaveovenrepairnairobi.github.io/lavington.html): Lavington, Kileleshwa, Kilimani and Riverside, with estimated costs
+- [Microwave Repair in Runda](https://microwaveovenrepairnairobi.github.io/runda.html): Runda, Muthaiga and Gigiri, with local FAQs
+- [Microwave Repair in Kiambu](https://microwaveovenrepairnairobi.github.io/kiambu.html): Kiambu Town, Kiambu Road, Ruaka and Ruiru, with a price guide
+
+## Optional
+
+- [Nairobi Repair Center](https://nairobirepair.co.ke/microwave-repair-nairobi): Sister site with more on microwave repair in Nairobi
+- [Sitemap](https://microwaveovenrepairnairobi.github.io/sitemap.xml)

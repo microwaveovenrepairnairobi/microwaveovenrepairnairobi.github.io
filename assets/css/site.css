@@ -576,7 +576,7 @@ button{font-family:inherit}
   .sv-faq-sidebar-note{max-width:520px}
 }
 
-@media(min-width:900px){
+@media(min-width:1100px){
   .tk-nav-links{display:flex}
   .tk-nav-actions{display:flex}
   .tk-hamburger{display:none}
@@ -695,3 +695,27 @@ a.pg-card:hover{border-color:rgba(13,52,144,.35);transform:translateY(-2px)}
 .pg-404 .sv-btn-outline{border-color:var(--navy-mid);color:var(--navy-mid)}
 .sv-footer-nav-spacer{height:0}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Blog */
+.pg-post-card{display:flex;flex-direction:column}
+.pg-post-card h3{font-size:1.08rem;line-height:1.35;margin:6px 0 8px}
+.pg-post-card p{flex:1}
+.pg-post-meta{font-size:0.76rem;font-weight:700;color:var(--text-muted);letter-spacing:.02em}
+.pg-post-meta-hero{display:block;margin-top:12px;color:rgba(255,255,255,0.55)}
+.pg-post-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pg-tag{font-size:0.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(13,52,144,.08);color:var(--navy-mid);padding:4px 10px;border-radius:999px}
+.pg-cover{width:100%;height:auto;border-radius:12px;margin:0 0 24px;border:1px solid var(--border)}
+.pg-article img{max-width:100%;height:auto;border-radius:10px;margin:8px 0 18px}
+.pg-article blockquote{border-left:4px solid var(--gold);background:var(--white);margin:20px 0;padding:14px 20px;border-radius:0 10px 10px 0}
+.pg-article blockquote p{margin:0}
+.pg-article pre{background:var(--navy-dark);color:#e8eefc;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:0 0 18px;font-size:0.85rem;line-height:1.6}
+.pg-article code{background:rgba(13,52,144,.08);padding:2px 6px;border-radius:5px;font-size:0.88em}
+.pg-article pre code{background:none;padding:0}
+.pg-article hr{border:0;border-top:1px solid var(--border);margin:28px 0}
+.pg-article h2[id],.pg-article h3[id]{scroll-margin-top:calc(var(--nav-h) + 16px)}
+
+/* Nav: 8 items — keep the desktop bar on one line, hamburger menu below 1100px */
+.tk-nav-links a{white-space:nowrap}
+@media (min-width:1100px) and (max-width:1279px){
+  .tk-nav-links{gap:12px}.tk-nav-links a{font-size:0.8rem}
+}

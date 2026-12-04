@@ -1,0 +1,6 @@
+# GitHub Pages (Jekyll) only copies the generated site. Source folders are kept out of the published output.
+exclude:
+  - content
+  - _build
+  - .github
+  - README.md

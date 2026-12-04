@@ -4,10 +4,13 @@ Run from repo root:  python3 _build/build.py
 Shared header, footer, nav, JSON-LD and <head> live HERE, so they stay identical on every page.
 Page copy lives in _build/content/*.json (inner pages) and _build/src/home-body.html (home).
 """
-import json, re, os, html, datetime
+import json, re, os, sys, html, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mdlite
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SRC = os.path.join(ROOT, '_build', 'src')
 CONTENT = os.path.join(ROOT, '_build', 'content')
+POSTS_DIR = os.path.join(ROOT, 'content', 'posts')
 SITE = 'https://microwaveovenrepairnairobi.github.io'
 PHONE_DISPLAY = '0746801984'
 PHONE_E164 = '+254746801984'
@@ -32,6 +35,7 @@ NAV = [
     ('Areas', '/area.html', 'ic-pin'),
     ('Pricing', '/#pricing', 'ic-coin'),
     ('FAQ', '/#faq', 'ic-help-circle'),
+    ('Blog', '/blog/', 'ic-bulb'),
     ('Contact', '/contact.html', 'ic-phone'),
 ]
 AREA_PAGES = [('Lavington', '/lavington.html'), ('Runda', '/runda.html'), ('Kiambu', '/kiambu.html')]
@@ -55,7 +59,7 @@ def sprite():
     return s
 
 def header(path):
-    cur = SECTION_OF.get(path)
+    cur = '/blog/' if path.startswith('/blog/') else SECTION_OF.get(path)
     lis, mlis = [], []
     for name, href, ic in NAV:
         aria = ' aria-current="page"' if href == cur else ''
@@ -99,6 +103,7 @@ def footer():
         <li><a href="/lavington.html">Lavington</a></li>
         <li><a href="/runda.html">Runda</a></li>
         <li><a href="/kiambu.html">Kiambu</a></li>
+        <li><a href="/blog/">Blog</a></li>
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
@@ -172,7 +177,7 @@ def graph(page):
     g = [business_node(full=(path == '/')), website_node()]
     wp = {"@type": page.get('schema_type', 'WebPage'), "@id": url + "#webpage", "url": url, "name": page['title'],
           "description": page['description'], "inLanguage": "en-KE", "isPartOf": {"@id": SITE + "/#website"},
-          "about": {"@id": SITE + "/#business"}, "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMG},
+          "about": {"@id": SITE + "/#business"}, "primaryImageOfPage": {"@type": "ImageObject", "url": page.get('image', OG_IMG)},
           "dateModified": TODAY}
     if path != '/': wp["breadcrumb"] = {"@id": url + "#breadcrumb"}
     g.append(wp)
@@ -189,6 +194,9 @@ def head(page):
     og_t = e(page.get('og_title', page['title']))
     ld = jl(graph(page)) if page.get('robots') != 'noindex, follow' else ''
     video = page.get('video_ld', '')
+    img = page.get('image', OG_IMG)
+    img_dims = '' if page.get('image') else '<meta property="og:image:width" content="500">\n<meta property="og:image:height" content="500">\n'
+    art = ''.join(f'<meta property="article:{k}" content="{v}">\n' for k, v in page.get('article_meta', []))
     return f'''<!DOCTYPE html>
 <html lang="en-KE">
 <head>
@@ -199,20 +207,19 @@ def head(page):
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#071e55">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{page.get('og_type', 'website')}">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="en_KE">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{og_t}">
 <meta property="og:description" content="{d}">
-<meta property="og:image" content="{OG_IMG}">
-<meta property="og:image:width" content="500">
-<meta property="og:image:height" content="500">
-<meta property="og:image:alt" content="Microwave oven repair in Nairobi — certified technician">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{img}">
+{img_dims}<meta property="og:image:alt" content="{e(page.get('image_alt', 'Microwave oven repair in Nairobi — certified technician'))}">
+<meta name="twitter:card" content="{'summary_large_image' if page.get('image') else 'summary'}">
 <meta name="twitter:title" content="{og_t}">
 <meta name="twitter:description" content="{d}">
-<meta name="twitter:image" content="{OG_IMG}">
+<meta name="twitter:image" content="{img}">
+{art}<link rel="alternate" type="application/rss+xml" title="{BRAND} — blog" href="/feed.xml">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -248,6 +255,7 @@ def related(exclude=''):
              ('/microwave-problems.html', 'Common Microwave Problems', 'Symptom, cause and fix for the 10 faults we see most.'),
              ('/area.html', 'Areas We Serve', 'Lavington, Runda, Kiambu and the rest of Nairobi County.'),
              ('/#pricing', 'Repair Costs', 'Typical price ranges for diagnosis, parts and labour.'),
+             ('/blog/', 'Repair Tips &amp; Guides', 'Practical advice on microwave faults, safety and repair costs.'),
              ('/contact.html', 'Contact &amp; Booking', 'Call, WhatsApp or email for a same-day slot.')]
     cs = ''.join(f'<a class="pg-card" href="{u}"><h3>{t}</h3><p>{d}</p><span class="pg-more">Read more →</span></a>' for u, t, d in cards if u != exclude)
     return f'<section class="sv-section sv-section-alt"><div class="sv-section-inner"><div class="sv-section-header"><div class="sv-section-eyebrow">Keep Reading</div><h2 class="sv-section-title">More on <em>Microwave Repair</em></h2></div><div class="pg-grid cols-3">{cs}</div></div></section>'
@@ -267,7 +275,9 @@ def faq_html(qa):
     return out + '</div>'
 
 def write(page, main_html):
-    fn = 'index.html' if page['path'] == '/' else page['path'].lstrip('/')
+    fn = page['path'].lstrip('/')
+    if fn == '' or fn.endswith('/'): fn += 'index.html'
+    os.makedirs(os.path.dirname(os.path.join(ROOT, fn)) or ROOT, exist_ok=True)
     open(os.path.join(ROOT, fn), 'w', encoding='utf-8').write(page_shell(page, main_html))
     return fn
 
@@ -331,18 +341,140 @@ def build_404():
 <div class="sv-hero-ctas"><a class="sv-btn-primary" href="/">Go to home page</a><a class="sv-btn-outline" href="/microwave-repair-nairobi-service.html">Our services</a><a class="sv-btn-outline" href="/contact.html">Contact</a></div></section>'''
     return write(page, main)
 
+
+# ───────────────────────── blog (markdown posts in content/posts/) ─────────────────────────
+def _plain(md_text):
+    t = re.sub(r'```.*?```', ' ', md_text, flags=re.S)
+    t = re.sub(r'!\[[^\]]*\]\([^)]*\)', ' ', t)
+    t = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', t)
+    t = re.sub(r'[#>*_`|-]+', ' ', t)
+    return ' '.join(t.split())
+
+def _fmt_date(d):
+    try: return datetime.date.fromisoformat(d).strftime('%-d %B %Y')
+    except Exception: return d
+
+def load_posts(include_drafts=False):
+    posts = []
+    if not os.path.isdir(POSTS_DIR): return posts
+    for fn in sorted(os.listdir(POSTS_DIR)):
+        if not fn.endswith('.md') or fn.startswith('.'): continue
+        slug = fn[:-3]
+        if not re.match(r'^[a-z0-9]+(-[a-z0-9]+)*$', slug):
+            print(f'  ! skipped {fn}: file name must be lowercase letters, numbers and hyphens'); continue
+        full = os.path.join(POSTS_DIR, fn)
+        meta, body = mdlite.parse(read(full))
+        draft = str(meta.get('draft', 'false')).lower() in ('true', 'yes', '1')
+        if draft and not include_drafts: continue
+        title = meta.get('title') or slug.replace('-', ' ').title()
+        date = meta.get('date') or datetime.date.fromtimestamp(os.path.getmtime(full)).isoformat()
+        plain = _plain(body)
+        desc = meta.get('description') or (plain[:152].rsplit(' ', 1)[0] + '…' if len(plain) > 155 else plain)
+        img = meta.get('image', '')
+        if img.startswith('/'): img = SITE + img
+        posts.append(dict(slug=slug, path=f'/blog/{slug}.html', title=title, description=desc, date=date,
+                          updated=meta.get('updated') or date, author=meta.get('author', ''),
+                          tags=[t.strip() for t in meta.get('tags', '').split(',') if t.strip()],
+                          image=img, image_alt=meta.get('image_alt', title), draft=draft, body=body,
+                          minutes=max(1, round(len(plain.split()) / 220))))
+    posts.sort(key=lambda x: (x['date'], x['slug']), reverse=True)
+    return posts
+
+def _post_card(p):
+    tags = ''.join(f'<span class="pg-tag">{e(t)}</span>' for t in p['tags'][:3])
+    return (f'<a class="pg-card pg-post-card" href="{p["path"]}"><div class="pg-post-meta"><time datetime="{p["date"]}">{_fmt_date(p["date"])}</time> · {p["minutes"]} min read</div>'
+            f'<h3>{e(p["title"])}</h3><p>{e(p["description"])}</p><div class="pg-post-tags">{tags}</div><span class="pg-more">Read article →</span></a>')
+
+def build_blog_index(posts):
+    path = '/blog/'
+    crumbs = [('Home', '/'), ('Blog', path)]
+    extra = [{"@type": "Blog", "@id": SITE + path + "#blog", "name": BRAND + " — Tips & Guides", "url": SITE + path,
+              "publisher": {"@id": SITE + "/#business"},
+              "blogPost": [{"@type": "BlogPosting", "@id": SITE + p['path'] + "#post", "headline": p['title'], "url": SITE + p['path'], "datePublished": p['date']} for p in posts]}]
+    page = dict(path=path, title='Microwave Repair Tips & Guides | Nairobi Blog',
+                description='Practical microwave oven advice from Nairobi technicians: diagnosing faults, staying safe, repair costs and when to replace.',
+                crumbs=crumbs, extra_ld=extra, schema_type='CollectionPage')
+    body = ('<div class="pg-grid">' + ''.join(_post_card(p) for p in posts) + '</div>') if posts else \
+           '<p>No articles yet — check back soon. In the meantime, see our <a href="/microwave-problems.html">common microwave problems guide</a>.</p>'
+    main = hero('Microwave Repair <em>Tips &amp; Guides</em>', 'Straight answers from Nairobi microwave technicians — faults, safety, costs and when to repair or replace.', crumbs, ctas=False)
+    main += f'<section class="sv-section"><div class="sv-section-inner">{body}</div></section>' + cta('Microwave acting up?')
+    return write(page, main)
+
+def build_post(p, posts):
+    url = SITE + p['path']
+    crumbs = [('Home', '/'), ('Blog', '/blog/'), (p['title'], p['path'])]
+    html_body = mdlite.render(p['body'])
+    toc = getattr(mdlite.render, 'toc', [])
+    toc_html = ''
+    if len(toc) >= 3:
+        toc_html = '<div class="pg-toc"><strong>In this article</strong><ol>' + ''.join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in toc) + '</ol></div>'
+    author = ({"@type": "Person", "name": p['author']} if p['author'] else {"@id": SITE + "/#business"})
+    post_ld = {"@type": "BlogPosting", "@id": url + "#post", "headline": p['title'][:110], "description": p['description'],
+               "datePublished": p['date'], "dateModified": p['updated'], "inLanguage": "en-KE",
+               "author": author, "publisher": {"@id": SITE + "/#business"}, "mainEntityOfPage": {"@id": url + "#webpage"},
+               "image": [p['image'] or OG_IMG], "isPartOf": {"@id": SITE + "/blog/#blog"}, "wordCount": len(_plain(p['body']).split())}
+    if p['tags']: post_ld["keywords"] = ', '.join(p['tags'])
+    page = dict(path=p['path'], title=f"{p['title']} | {BRAND}" if len(p['title']) < 45 else p['title'], description=p['description'], crumbs=crumbs,
+                extra_ld=[post_ld], og_type='article', og_title=p['title'],
+                article_meta=[('published_time', p['date']), ('modified_time', p['updated'])] + [('tag', t) for t in p['tags']])
+    if p['image']: page['image'] = p['image']; page['image_alt'] = p['image_alt']
+    tags = ''.join(f'<span class="pg-tag">{e(t)}</span>' for t in p['tags'])
+    lead = (f'{e(p["description"])}<span class="pg-post-meta pg-post-meta-hero"><time datetime="{p["date"]}">{_fmt_date(p["date"])}</time> · {p["minutes"]} min read'
+            + (f' · by {e(p["author"])}' if p['author'] else '') + f'</span>')
+    main = hero(e(p['title']), lead, crumbs, ctas=False)
+    cover = f'<img class="pg-cover" src="{e(p["image"])}" alt="{e(p["image_alt"])}" width="1200" height="630">' if p['image'] else ''
+    main += f'<section class="sv-section"><div class="sv-section-inner"><article class="pg-prose pg-article">{cover}{toc_html}{html_body}' \
+            f'<div class="pg-post-tags" style="margin-top:26px">{tags}</div>' \
+            f'<div class="pg-note">Need this fixed properly? Our technicians repair microwaves across Nairobi with a 90-day warranty — call <a href="tel:{PHONE_E164}"><strong>{PHONE_DISPLAY}</strong></a> or <a href="/contact.html">book online</a>.</div></article></div></section>'
+    others = [x for x in posts if x['slug'] != p['slug']][:3]
+    if others:
+        main += ('<section class="sv-section sv-section-alt"><div class="sv-section-inner"><div class="sv-section-header"><div class="sv-section-eyebrow">Keep Reading</div>'
+                 '<h2 class="sv-section-title">More <em>Articles</em></h2></div><div class="pg-grid cols-3">' + ''.join(_post_card(x) for x in others) + '</div></div></section>')
+    main += cta()
+    return write(page, main)
+
+def build_feed(posts):
+    def rfc(d):
+        try: return datetime.datetime.fromisoformat(d).replace(tzinfo=datetime.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S +0000')
+        except Exception: return ''
+    items = ''.join(f'<item><title>{e(p["title"])}</title><link>{SITE}{p["path"]}</link><guid isPermaLink="true">{SITE}{p["path"]}</guid>'
+                    f'<pubDate>{rfc(p["date"])}</pubDate><description>{e(p["description"])}</description></item>' for p in posts[:20])
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+           f'<title>{BRAND} — Tips &amp; Guides</title><link>{SITE}/blog/</link><description>Microwave oven repair advice from Nairobi technicians.</description>'
+           f'<language>en-ke</language><atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>{items}</channel></rss>\n')
+    open(os.path.join(ROOT, 'feed.xml'), 'w', encoding='utf-8').write(xml)
+
+def build_blog():
+    bd = os.path.join(ROOT, 'blog')
+    if os.path.isdir(bd):                      # remove pages of deleted / unpublished posts
+        for f in os.listdir(bd):
+            if f.endswith('.html'): os.remove(os.path.join(bd, f))
+    posts = load_posts()
+    out = [build_blog_index(posts)] + [build_post(p, posts) for p in posts]
+    build_feed(posts)
+    return posts, out
+
 def build_all():
     out = [build_home()]
     for slug in ['service', 'problems', 'area', 'lavington', 'runda', 'kiambu', 'contact']:
         out.append(build_inner(slug))
     out.append(build_404())
+    posts, blog_out = build_blog()
+    out += blog_out
     # sitemap + robots
-    urls = ['/', '/microwave-repair-nairobi-service.html', '/microwave-problems.html', '/area.html', '/lavington.html', '/runda.html', '/kiambu.html', '/contact.html']
+    urls = [('/', TODAY), ('/microwave-repair-nairobi-service.html', TODAY), ('/microwave-problems.html', TODAY), ('/area.html', TODAY),
+            ('/lavington.html', TODAY), ('/runda.html', TODAY), ('/kiambu.html', TODAY), ('/contact.html', TODAY),
+            ('/blog/', posts[0]['updated'] if posts else TODAY)] + [(p['path'], p['updated']) for p in posts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-        f'  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n  </url>\n' for u in urls) + '</urlset>\n'
+        f'  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n' for u, d in urls) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
     open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-    print('built:', ', '.join(out))
+    # llms.txt = hand-written base + generated blog list
+    base = read(os.path.join(SRC, 'llms.base.txt')).rstrip('\n')
+    base = base.replace('## Optional', '## Blog\n\n- [All articles](' + SITE + '/blog/): Microwave repair tips and guides\n' +
+                        ''.join(f'- [{p["title"]}]({SITE}{p["path"]}): {p["description"]}\n' for p in posts) + '\n## Optional', 1)
+    open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write(base + '\n')
+    print(f'built {len(out)} pages ({len(posts)} blog post{"s" if len(posts) != 1 else ""}):', ', '.join(out))
 
 if __name__ == '__main__':
     build_all()
